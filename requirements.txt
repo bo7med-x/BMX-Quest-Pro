@@ -1,0 +1,8 @@
+PySide6
+aiohttp
+aiosqlite
+cryptography
+python-dotenv
+requests
+urllib3
+pypresence

@@ -1,0 +1,15 @@
+# local user data - never commit
+quest_bot.db*
+.encryption_key
+.env
+proxies.txt
+avatars/
+crash.log
+language.pref
+theme.pref
+
+# build output
+build_out/
+installer_out/
+__pycache__/
+*.pyc
