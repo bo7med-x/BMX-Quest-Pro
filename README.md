@@ -2,7 +2,7 @@
 
 **A modern, bilingual (Arabic & English with full RTL/LTR support) desktop application built with PySide6 for exploring and automating Discord Quests, Gateway Game Presence, HypeSquad, and Proxy routing.**
 
-**[Latest Release (v2.7.4)](https://github.com/bo7med-x/BMX-Quest-Pro/releases)** • **Languages:** Arabic & English • **Python:** 3.10+ • **UI:** PySide6 • **Platform:** Windows
+**[Latest Release (v2.7.4)](https://github.com/bo7med-x/BMX-Quest-Pro/releases)** • **Languages:** Arabic & English • **Python:** 3.10+ • **UI:** PySide6 • **Platform:** Windows • **[License](LICENSE)**
 
 ![BMX Quest Pro Preview](preview.png)
 
@@ -88,6 +88,15 @@ BMX Quest Pro includes a built-in auto-updater (`core/updater.py`) configured to
    ```
 
 To build a standalone executable and Windows installer, run `build.bat` and compile `BMX_Setup.iss` with Inno Setup.
+
+---
+
+## License & Attribution
+
+This project is open-source under the **[MIT License](LICENSE)**.
+
+- You are free to **use, modify, redistribute, and rename** the application.
+- **Attribution Requirement:** You **must not remove or obscure** the original author credit (**BO7MEDX**) or the copyright/license notices from the source code or any distributed/derivative builds.
 
 ---
 
