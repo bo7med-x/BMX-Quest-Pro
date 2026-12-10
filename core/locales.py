@@ -11,6 +11,7 @@ STRINGS = {
         "status_playing": "بيلعب {name}...",
         "status_cancelled": "اتلغى.",
         "status_found_play": "لقينا {n} كويست لعب",
+        "status_cooldown": "فترة أمان ضد الحظر — الكويست الجاي بعد {time}",
     },
     "en": {
         "status_fetching_achievements": "Fetching your achievement quests...",
@@ -20,6 +21,7 @@ STRINGS = {
         "status_playing": "Playing {name}...",
         "status_cancelled": "Cancelled.",
         "status_found_play": "Found {n} play quest(s)",
+        "status_cooldown": "Anti-ban cooldown — next quest in {time}",
     },
 }
 

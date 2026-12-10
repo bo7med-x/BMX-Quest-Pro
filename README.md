@@ -43,6 +43,8 @@
 - **Quest Library & Filtering:** Search quests by name or game title and filter by type (`All`, `Video`, `Play`, `Achievements`) or status (`Ready`, `Completed`, `Expired`).
 - **Batch Execution & Logs:** Select individual or all available quests, monitor overall progress, inspect a live activity log, and review past runs in the History dialog.
 - **Rate-Limit Protection:** Built-in cooldown and rate-limit guard to reduce rapid API bursts.
+- **Anti-Ban Pacing (on by default):** Waits ~1 minute between starting quests and keeps quest completions ~5 minutes apart (applies across video, play and achievement quests and across separate runs), with a live countdown in the run log. Can be turned off in **Settings → Anti-ban protection**, but only after confirming a risk warning.
+- **Orbs Pre-Flight Check:** Before a run starts, the account's Orbs balance is read from Discord. At **20,000 Orbs or more** you get a prominent warning recommending you spend/redeem Orbs first; you can cancel or explicitly accept the risk and continue. If the balance can't be read, the run is not blocked and a notice is shown.
 
 ### 3. HypeSquad
 - **House Switcher:** Instantly switch your Discord HypeSquad house between **Bravery**, **Brilliance**, and **Balance**, or leave your current house with one click.
@@ -59,6 +61,7 @@
 
 ### 7. Settings
 - **Full Arabic & English Support:** Switch seamlessly between **Arabic (RTL)** and **English (LTR)** at any time from the Settings page or startup gate.
+- **Anti-Ban Protection:** Toggle the mandatory quest delays. Disabling them requires explicit confirmation that you accept the increased ban risk.
 - **Themes & Visuals:** Choose from multiple dark glassmorphic backgrounds (`Abyss`, `Aurora`, `Dusk`, `Ember`, `Emerald`, `Graphite`, `Nebula`, `Obsidian`, `Ocean`, `Royal`, `Twilight`), plus sound effects and startup audio toggles.
 - **System & Integrations:** Toggle Windows autostart, Discord Rich Presence (`pypresence`), and check for app updates.
 

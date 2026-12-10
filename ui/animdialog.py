@@ -101,9 +101,11 @@ class AnimatedDialog(QDialog):
 class ConfirmDialog(AnimatedDialog):
     """Yes/No dialog for destructive actions. Cancel is the default so Enter never deletes."""
 
-    def __init__(self, parent, title, body, confirm_text, icon="trash", color=RED):
+    def __init__(self, parent, title, body, confirm_text, icon="trash", color=RED,
+                 width=480, fit=False):
         super().__init__(parent)
-        self.setFixedSize(480, 236)
+        self.setFixedSize(width, 236)
+        self._fit_width = width if fit else None
         lay = self.card_layout(color)
 
         head = QHBoxLayout()
@@ -127,3 +129,5 @@ class ConfirmDialog(AnimatedDialog):
         lay.addLayout(btns)
         self.cancel.setDefault(True)
         self.cancel.setFocus()
+        if self._fit_width:
+            self.fit_height(self._fit_width, 236)

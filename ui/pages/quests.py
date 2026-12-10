@@ -11,7 +11,8 @@ from ui.i18n import t
 from ui.loader import Loader
 from ui import icons
 from ui.quest_list import (ACCENT, FIN_HOLD, FIN_OUT, QuestDelegate, QuestModel, QuestView)
-from ui.services import peek_catalog
+from ui.safety_dialogs import confirm_orbs_hoarding
+from ui.services import check_orbs_balance, peek_catalog
 from ui.theme import CYAN, GOLD, GREEN, YELLOW, mk_label
 from ui.widgets import IconBadge, Toggle, mk_panel, page_header, section_title
 
@@ -88,6 +89,7 @@ class QuestsPage(QWidget):
         self._tab = "ready"
         self.live: dict[str, dict] = {}
         self._run_active = False
+        self._preflight_busy = False
         self._stopping = False
         self._cur_qid: str | None = None
         self._proc = self._expected = 0
@@ -434,6 +436,31 @@ class QuestsPage(QWidget):
         if not ids:
             self.win.toast.show_msg(t("lib_pick_first"), "warn")
             return
+        if self._overlay().active or self._run_active or self._preflight_busy:
+            self.win.toast.show_msg(t("tk_busy"), "warn")
+            return
+        self._preflight(set(ids))
+
+    def _preflight(self, ids):
+        """Check the Orbs balance before any automation starts."""
+        self._preflight_busy = True
+        self.win.toast.show_msg(t("ob_checking"), "info", 1800)
+        self.win.bridge.submit(
+            check_orbs_balance(self.account["token"], self.account["user_id"],
+                               self.toggle.isChecked()),
+            lambda res, exc, i=ids: self._preflight_done(i, res, exc))
+
+    def _preflight_done(self, ids, res, exc):
+        self._preflight_busy = False
+        if exc or not res or not res.get("ok"):
+            # Can't verify (network/endpoint hiccup): don't block the run, but say so.
+            self.win.toast.show_msg(t("ob_check_failed"), "warn", 3200)
+        elif res.get("hoarding"):
+            if not confirm_orbs_hoarding(self.win, res["balance"]):
+                return
+        self._start_run(ids)
+
+    def _start_run(self, ids):
         if self._overlay().active or self._run_active:
             self.win.toast.show_msg(t("tk_busy"), "warn")
             return

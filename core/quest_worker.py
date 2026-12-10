@@ -18,6 +18,7 @@ from core.http_session import request_with_connection_retry
 from core.proxy_manager import proxy_manager
 from core.locales import t, DEFAULT_LANG
 from core.rate_limit_guard import guard
+from core.safety import safety, fmt_wait
 
 
 # ───────────── Watchdog Cross-Check ─────────────
@@ -51,6 +52,44 @@ async def _aisleep(seconds: float, abort_cb=None, step: float = 0.2) -> bool:
         if left <= 0:
             return False
         await asyncio.sleep(min(step, left))
+
+
+# ───────────── Anti-ban pacing gate ─────────────
+# Called before each quest. Waits (with a live countdown) until both the
+# start-delay and the completion-spacing in core.safety are satisfied.
+# Returns True if the run was aborted while waiting. No-op when the user has
+# explicitly disabled the safety delays in Settings.
+def _gate_sync(token: str, emit, abort_cb, lang: str) -> bool:
+    announced = False
+    while True:
+        need = safety.wait_needed(token)
+        if need <= 0:
+            return False
+        if not announced:
+            announced = True
+            emit({"type": "status",
+                  "msg": t("status_cooldown", lang, time=fmt_wait(need))})
+        emit({"type": "countdown",
+              "msg": t("status_cooldown", lang, time=fmt_wait(need))})
+        if _isleep(min(1.0, need), abort_cb):
+            return True
+
+
+async def _gate_async(token: str, emit, abort_cb, lang: str) -> bool:
+    announced = False
+    while True:
+        need = safety.wait_needed(token)
+        if need <= 0:
+            return False
+        if not announced:
+            announced = True
+            emit({"type": "status",
+                  "msg": t("status_cooldown", lang, time=fmt_wait(need))})
+        emit({"type": "countdown",
+              "msg": t("status_cooldown", lang, time=fmt_wait(need))})
+        if await _aisleep(min(1.0, need), abort_cb):
+            return True
+
 
 DESKTOP_PROPERTIES = {
     "os": "Windows", "browser": "Discord Client", "release_channel": "stable",
@@ -281,6 +320,30 @@ def _api(method: str, url: str, token: str, is_android: bool = False,
 
 
 # ----------------------------------------------------------------------
+# Orbs balance (pre-flight check)
+# ----------------------------------------------------------------------
+ORBS_BALANCE_URL = f"{DISCORD_API}/users/@me/virtual-currency/balance"
+
+
+def fetch_orbs_balance(token: str, proxy: str | None = None,
+                       abort_cb=None) -> dict:
+    """GET /users/@me/virtual-currency/balance -> {"ok": True, "balance": int}
+    or {"ok": False, "key": <i18n error key>}."""
+    resp = _api("GET", ORBS_BALANCE_URL, token, proxy=proxy, abort_cb=abort_cb)
+    code = getattr(resp, "status_code", 599)
+    if code == 401:
+        return {"ok": False, "key": "token_invalid"}
+    if code != 200:
+        return {"ok": False, "key": "err_unknown", "status": code}
+    try:
+        data = resp.json()
+        bal = int(data["balance"])
+    except Exception:
+        return {"ok": False, "key": "err_unknown"}
+    return {"ok": True, "balance": bal}
+
+
+# ----------------------------------------------------------------------
 # Stats
 # ----------------------------------------------------------------------
 def compute_quest_stats(token: str, proxy: str | None = None) -> dict | None:
@@ -421,6 +484,9 @@ def run_video_quests(token: str, progress_cb=None, abort_cb=None,
     for i, quest in enumerate(video_quests, 1):
         if abort_cb and abort_cb():
             break
+        if _gate_sync(token, emit, abort_cb, lang):
+            return t("status_cancelled", lang)
+        safety.mark_start(token)
         info = _video_info(quest)
         if not info:
             continue
@@ -542,6 +608,7 @@ def run_video_quests(token: str, progress_cb=None, abort_cb=None,
         if broke:
             continue
 
+        safety.mark_done(token)
         emit({"type": "quest_end", "index": i, "total": total_q,
               "name": qname, "result": "done"})
         done += 1
@@ -630,6 +697,9 @@ async def run_play_quests(token: str, progress_cb=None, abort_cb=None,
         for i, quest in enumerate(play_quests, 1):
             if abort_cb and abort_cb():
                 break
+            if await _gate_async(token, emit, abort_cb, lang):
+                break
+            safety.mark_start(token)
 
             qid = quest["id"]
             qname = quest["config"]["messages"]["quest_name"]
@@ -791,6 +861,7 @@ async def run_play_quests(token: str, progress_cb=None, abort_cb=None,
             except Exception:
                 pass
 
+            safety.mark_done(token)
             emit({"type": "quest_end", "index": i, "total": total_q,
                   "name": qname, "result": "done"})
             done += 1
@@ -905,6 +976,9 @@ async def run_achievement_quests(token: str, progress_cb=None, abort_cb=None,
             for i, quest in enumerate(targets, 1):
                 if abort_cb and abort_cb():
                     break
+                if await _gate_async(token, emit, abort_cb, lang):
+                    break
+                safety.mark_start(token)
 
                 info = _achievement_info(quest)
                 if not info:
@@ -1116,6 +1190,7 @@ async def run_achievement_quests(token: str, progress_cb=None, abort_cb=None,
                     pass
 
                 if progress_ok:
+                    safety.mark_done(token)
                     emit({"type": "quest_end", "index": i, "total": total_q,
                           "name": qname, "result": "done"})
                     done += 1

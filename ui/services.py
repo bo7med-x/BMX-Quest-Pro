@@ -10,7 +10,9 @@ from core.friendly import classify_result, code_key, exc_key
 from core.proxy_parse import parse_many
 from core.quest_cache import QuestCache
 from core.quest_info import list_quests, stats_from_quests
-from core.quest_worker import run_achievement_quests, run_play_quests, run_video_quests
+from core.quest_worker import (fetch_orbs_balance, run_achievement_quests,
+                               run_play_quests, run_video_quests)
+from core.safety import META_KEY as SAFETY_META_KEY, is_hoarding, safety
 from ui.i18n import _lang, t
 
 
@@ -88,7 +90,7 @@ async def save_lang(code: str):
         pass
 
 
-prefs = {"rpc": DISCORD_RPC, "sfx": True, "sfx_vol": 70, "bg": "twilight"}
+prefs = {"rpc": DISCORD_RPC, "sfx": True, "sfx_vol": 70, "bg": "twilight", "safe_delays": True}
 
 
 async def load_prefs():
@@ -102,6 +104,10 @@ async def load_prefs():
         v = await db.get_meta("sfx_volume", "")
         if v.isdigit():
             prefs["sfx_vol"] = max(0, min(100, int(v)))
+        v = await db.get_meta(SAFETY_META_KEY, "")
+        if v in ("0", "1"):
+            prefs["safe_delays"] = (v == "1")
+        safety.set_enforced(prefs["safe_delays"])
         v = await db.get_meta("background", "")
         from ui.widgets import BACKGROUNDS
         if v in BACKGROUNDS:
@@ -121,6 +127,26 @@ async def save_rpc_pref(on: bool):
         await db.set_meta("rpc_enabled", "1" if on else "0")
     except Exception:
         pass
+
+
+async def save_safe_delays_pref(on: bool):
+    """Persist the anti-ban delay switch. Applied to the live worker state at once."""
+    prefs["safe_delays"] = bool(on)
+    safety.set_enforced(bool(on))
+    try:
+        await db.set_meta(SAFETY_META_KEY, "1" if on else "0")
+    except Exception:
+        pass
+
+
+async def check_orbs_balance(token, uid, use_proxy=True):
+    """Pre-flight: current Orbs balance of the account.
+    -> {"ok": True, "balance": int, "hoarding": bool} | {"ok": False, "key": str}"""
+    proxy = _proxy_for(uid) if use_proxy else None
+    res = await asyncio.to_thread(fetch_orbs_balance, token, proxy)
+    if res.get("ok"):
+        res["hoarding"] = is_hoarding(res["balance"])
+    return res
 
 
 async def save_sfx_volume(pct: int):

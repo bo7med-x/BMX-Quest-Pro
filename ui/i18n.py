@@ -869,6 +869,42 @@ for _code, _d in EXTRA20.items():
     STR[_code].update(_d)
 
 
+EXTRA21 = {
+    "ar": {
+        "sf_title": "الحماية من الحظر",
+        "sf_desc": "بيستنى حوالي دقيقة بين كل كويست والتاني، وبيباعد بين إنهاء الكويستات حوالي ٥ دقايق عشان النشاط ما يبانش آلي.",
+        "sf_note": "مُوصى بيه جدًا — التشغيل أبطأ بس خطر الحظر أقل بكتير.",
+        "sf_on_toast": "تم تفعيل فترات الأمان",
+        "sf_off_toast": "تم إيقاف فترات الأمان — على مسؤوليتك",
+        "sf_off_title": "تقفل فترات الأمان؟",
+        "sf_off_body": "تحذير: فترات الانتظار ({delay} دقيقة بين الكويستات و{gap} دقايق بين الإنهاء) هي اللي بتقلل احتمال إن ديسكورد يكتشف الأتمتة.\n\nلو قفلتها هيزيد خطر حظر الكويستات أو تقييد حسابك بشكل كبير.\n\nبالمتابعة إنت بتوافق إنك بتكمل على مسؤوليتك الكاملة، وإنك المسؤول الوحيد عن أي نتيجة.",
+        "sf_off_confirm": "فاهم المخاطرة — إيقاف",
+        "ob_checking": "بنفحص رصيد الأوربس...",
+        "ob_check_failed": "ماقدرناش نفحص رصيد الأوربس — هنكمل عادي",
+        "ob_warn_title": "رصيد أوربس عالي: {n}",
+        "ob_warn_body": "الحساب ده فيه {n} أوربس (الحد الآمن أقل من {limit}).\n\nالرصيد الكبير ممكن يخلي الحساب تحت المراقبة، وممكن يوصل لحظر الكويستات (اتسجّل لحد سنة).\n\nمش مُوصى بتشغيل الكويستات دلوقتي. الأفضل تصرف أو تستبدل الأوربس الأول وبعدين ترجع.\n\nلو كملت إنت بتتحمل المخاطرة.",
+        "ob_warn_confirm": "أتحمل المخاطرة — كمّل",
+    },
+    "en": {
+        "sf_title": "Anti-ban protection",
+        "sf_desc": "Waits about 1 minute between quests and spaces quest completions about 5 minutes apart so activity looks less automated.",
+        "sf_note": "Strongly recommended — runs are slower, but the ban risk is much lower.",
+        "sf_on_toast": "Anti-ban delays enabled",
+        "sf_off_toast": "Anti-ban delays disabled — at your own risk",
+        "sf_off_title": "Turn off the anti-ban delays?",
+        "sf_off_body": "Warning: the waiting periods ({delay} min between quests and {gap} min between completions) are what lowers the chance of Discord detecting the automation.\n\nTurning them off significantly increases the risk of a Quests ban or an account restriction.\n\nBy continuing you accept that you proceed strictly at your own risk and responsibility, and that you alone are responsible for any consequences.",
+        "sf_off_confirm": "I understand the risk — turn off",
+        "ob_checking": "Checking your Orbs balance...",
+        "ob_check_failed": "Couldn't check your Orbs balance — continuing",
+        "ob_warn_title": "High Orbs balance: {n}",
+        "ob_warn_body": "This account holds {n} Orbs (the safe limit is under {limit}).\n\nA large Orbs balance can flag an account for monitoring and can lead to a Quests ban (reported as long as 1 year).\n\nIt is strongly recommended NOT to farm or complete quests right now. Spend or redeem your Orbs first, then come back.\n\nIf you continue anyway, you accept the risk.",
+        "ob_warn_confirm": "I accept the risk — continue",
+    },
+}
+for _code, _d in EXTRA21.items():
+    STR[_code].update(_d)
+
+
 _lang = {"code": "ar"}
 
 
