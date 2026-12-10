@@ -935,6 +935,12 @@ for _code, _d in EXTRA23.items():
     STR[_code].update(_d)
 
 
+EXTRA24 = {"ar": {'as_title': 'حالة الحساب', 'as_balance': 'رصيد الأوربس', 'as_standing': 'تقييم ديسكورد للحساب', 'as_quests': 'الكويستات', 'as_rate': 'الريت ليميت', 'as_note': 'الريت ليميت المعروض هو اللي البرنامج قابله بس. غياب التحذيرات مش ضمان إن الحساب مش متراقب.', 'as_unknown': 'غير متاح', 'as_st_good': 'سليم', 'as_st_limited': 'مقيّد', 'as_st_very_limited': 'مقيّد جدًا', 'as_st_at_risk': 'في خطر', 'as_st_suspended': 'موقوف', 'as_blocked': 'محظورة لحد {d}', 'as_open': 'مفيش حظر', 'as_wait': 'استنى {time}', 'as_none': 'مفيش حاليًا', 'as_stop': 'ديسكورد حاظر الكويستات على الحساب ده لحد {d}. مش هنشغّل حاجة قبل الميعاد ده.'},
+           "en": {'as_title': 'Account status', 'as_balance': 'Orbs balance', 'as_standing': 'Discord account standing', 'as_quests': 'Quests', 'as_rate': 'Rate limit', 'as_note': "Rate limit shows only what this app has hit. No warnings doesn't guarantee the account isn't being watched.", 'as_unknown': 'Unavailable', 'as_st_good': 'All good', 'as_st_limited': 'Limited', 'as_st_very_limited': 'Very limited', 'as_st_at_risk': 'At risk', 'as_st_suspended': 'Suspended', 'as_blocked': 'Blocked until {d}', 'as_open': 'No block', 'as_wait': 'Wait {time}', 'as_none': 'None right now', 'as_stop': 'Discord has blocked quests on this account until {d}. Nothing will be run before then.'}}
+for _code, _d in EXTRA24.items():
+    STR[_code].update(_d)
+
+
 _lang = {"code": "ar"}
 
 
@@ -955,3 +961,8 @@ def apply_direction():
     QApplication.setLayoutDirection(
         Qt.RightToLeft if L() == "ar" else Qt.LeftToRight
     )
+
+EXTRA25 = {"ar": {'nav_status': 'حالة الحساب', 'as_sub': 'كل اللي يخص صحة حسابك في مكان واحد', 'as_refresh': 'افحص دلوقتي', 'as_checked': 'آخر فحص {time}', 'as_never': 'لسه ما اتفحصش', 'as_viol': 'المخالفات النشطة', 'as_viol_none': 'مفيش مخالفات نشطة', 'as_viol_item': 'مخالفة', 'as_until': 'لحد {d}', 'as_orbs_hint': 'يفضل رصيدك يفضل أقل من {n} أوربس', 'as_pace': 'حماية الحظر', 'as_pace_off': 'مقفولة', 'as_pace_ready': 'جاهز تبدأ كويست', 'as_sec': 'أمان الحساب', 'as_email': 'الإيميل متأكد', 'as_mfa': 'التحقق بخطوتين', 'as_phone': 'رقم الموبايل', 'as_yes': 'مفعّل', 'as_no': 'مش مفعّل', 'as_b_enroll': 'الاشتراك في الكويستات', 'as_b_heartbeat': 'متابعة اللعب', 'as_b_video': 'تقدم الفيديو', 'as_b_me': 'قائمة الكويستات', 'as_b_other': 'طلبات تانية'},
+           "en": {'nav_status': 'Account status', 'as_sub': "Everything about your account's health in one place", 'as_refresh': 'Check now', 'as_checked': 'Last checked {time}', 'as_never': 'Not checked yet', 'as_viol': 'Active violations', 'as_viol_none': 'No active violations', 'as_viol_item': 'Violation', 'as_until': 'Until {d}', 'as_orbs_hint': 'Try to keep your balance under {n} Orbs', 'as_pace': 'Anti-ban pacing', 'as_pace_off': 'Off', 'as_pace_ready': 'Ready to start a quest', 'as_sec': 'Account security', 'as_email': 'Email verified', 'as_mfa': 'Two-factor auth', 'as_phone': 'Phone number', 'as_yes': 'On', 'as_no': 'Off', 'as_b_enroll': 'Quest enrollment', 'as_b_heartbeat': 'Play heartbeat', 'as_b_video': 'Video progress', 'as_b_me': 'Quest list', 'as_b_other': 'Other requests'}}
+for _code, _d in EXTRA25.items():
+    STR[_code].update(_d)

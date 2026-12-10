@@ -456,6 +456,9 @@ class QuestsPage(QWidget):
         if res and res.get("key") == "token_invalid":
             show_problems(self.win, [t("err_401")])
             return
+        if res and res.get("blocked_until"):
+            show_problems(self.win, [t("as_stop", d=res["blocked_until"])])
+            return
         if exc or not res or not res.get("ok"):
             # Can't verify (network/endpoint hiccup): don't block the run, but say so.
             self.win.toast.show_msg(t("ob_check_failed"), "warn", 3200)

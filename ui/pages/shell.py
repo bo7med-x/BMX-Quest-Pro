@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QStackedWidget
 from ui.effects import reveal, settle
 from ui.i18n import t
 from ui.pages.about import AboutPage
+from ui.pages.account_status import AccountStatusPage
 from ui.pages.dashboard import DashboardPage
 from ui.pages.fakegame import FakeGamePage
 from ui.pages.hypesquad import HypeSquadPage
@@ -153,7 +154,10 @@ class AccountShell(QWidget):
                              ("monitor", t("nav_fake")),
                              ("gamepad", t("nav_fake_ps")),
                              ("shield", t("menu_proxies")), ("sliders", t("nav_settings")),
-                             ("user", t("nav_about"))])
+                             ("user", t("nav_about")),
+                             ("activity", t("nav_status"))])
+        # page index 8, but shown right under the dashboard
+        self.nav.layout().insertWidget(1, self.nav.group.button(8))
         sl.addWidget(self.nav)
         sl.addStretch()
         sl.addWidget(mk_btn(t("menu_switch"), "ghost", self.switchRequested.emit, icon="swap"))
@@ -162,9 +166,9 @@ class AccountShell(QWidget):
 
         self.pages = QStackedWidget()
         self.dash = self.quests = self.hype = self.fake = self.fake_ps = self.proxies = self.settings = self.about = None
-        self._built = [False] * 8
+        self._built = [False] * 9
         self._placeholders = []
-        for _ in range(8):
+        for _ in range(9):
             ph = QWidget()
             self._placeholders.append(ph)
             self.pages.addWidget(ph)
@@ -205,6 +209,8 @@ class AccountShell(QWidget):
             self.settings = SettingsPage(w)
             self.settings.languageChanged.connect(self.languageChanged)
             return self.settings
+        if i == 8:
+            return AccountStatusPage(a, w)
         self.about = AboutPage(w)
         return self.about
 
@@ -219,7 +225,7 @@ class AccountShell(QWidget):
         self.pages.insertWidget(i, pg)
 
     def _prebuild_next(self):
-        for i in range(8):
+        for i in range(9):
             if not self._built[i]:
                 self._ensure(i)
                 QTimer.singleShot(PREBUILD_GAP_MS, self, self._prebuild_next)

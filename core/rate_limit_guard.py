@@ -48,6 +48,14 @@ class GlobalRateLimitGuard:
             return max([u - time.time() for k, u in self._until.items()
                         if k.startswith(prefix)], default=0.0)
 
+    def active_waits(self, token: str) -> dict:
+        """{bucket: seconds left} for every bucket of this token still cooling down."""
+        prefix = hashlib.sha256(token.encode()).hexdigest()[:16] + ":"
+        now = time.time()
+        with self._lock:
+            return {k[len(prefix):]: u - now for k, u in self._until.items()
+                    if k.startswith(prefix) and u > now}
+
     def trip(self, key: str, retry_after: float):
         with self._lock:
             new_until = time.time() + retry_after

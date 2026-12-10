@@ -6,6 +6,7 @@ from PySide6.QtCore import (QObject, Signal)
 from core.config import ALL_QUESTS_DELAY, BASE_DIR, DB_PATH, DISCORD_RPC, USER_AGENT
 from core.database import Database
 from core import diag
+from core.account_status import quest_block
 from core.rate_limit_guard import guard
 from core.proxy_manager import proxy_manager
 from core.friendly import classify_result, code_key, exc_key
@@ -157,6 +158,8 @@ async def check_orbs_balance(token, uid, use_proxy=True):
     -> {"ok": True, "balance": int, "hoarding": bool} | {"ok": False, "key": str}"""
     proxy = _proxy_for(uid) if use_proxy else None
     res = await asyncio.to_thread(fetch_orbs_balance, token, proxy)
+    if res.get("key") != "token_invalid":
+        res["blocked_until"] = await asyncio.to_thread(quest_block, token, proxy)
     if res.get("ok"):
         res["hoarding"] = is_hoarding(res["balance"])
     return res
