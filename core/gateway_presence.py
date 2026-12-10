@@ -73,7 +73,7 @@ class GatewayPresence:
             raise
 
         print(f"[gw] ✅ WS opened, waiting for Hello...")
-        hello = await self.ws.receive_json()
+        hello = await self.ws.receive_json(timeout=20)
         if hello.get("op") != 10:
             raise RuntimeError(f"Expected Hello, got {hello}")
 

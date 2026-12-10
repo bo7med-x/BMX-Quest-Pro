@@ -2,6 +2,8 @@ import asyncio
 import html
 import threading
 import time
+from ui.cooldown_dialog import CooldownDialog
+from ui.problem_dialog import explain, show_problems
 from PySide6.QtCore import (QEasingCurve, QRectF, QTimer, QVariantAnimation, Qt, Signal)
 from PySide6.QtGui import (QColor, QFontMetrics, QPainter)
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QPlainTextEdit, QVBoxLayout, QWidget)
@@ -37,6 +39,7 @@ class TaskOverlay(QWidget):
         self.mode = None                 # None | "fetch" | "run"
         self.busy = False
         self.modal = True
+        self._cd = None
         self._t0 = 0.0
         self._stop = threading.Event()
         self._worker_fut = None
@@ -205,8 +208,29 @@ class TaskOverlay(QWidget):
         self._fetch_stage = ""
         self._ok_finish = False
 
+    def _cooldown_show(self, left, limited=False):
+        if self._stop.is_set():
+            return
+        if self._cd is None:          # once per wait; stays hidden if the user dismisses it
+            self._cd = CooldownDialog(self.win, self._request_stop, limited)
+            self._cd.set_left(left)
+            self.win._center_dialog(self._cd)
+            self._cd.show()
+        else:
+            self._cd.set_left(left)
+
+    def _cooldown_close(self):
+        if self._cd is not None:
+            dlg, self._cd = self._cd, None
+            if dlg.isVisible():
+                dlg.finished.connect(dlg.deleteLater)
+                dlg.reject()
+            else:
+                dlg.deleteLater()
+
     def _present(self, title, icon, color, show=True):
         self._reset_data()
+        self.problems = []
         par = self.win
         if show:
             self.setGeometry(0, 50, par.width(), max(0, par.height() - 50))
@@ -410,6 +434,7 @@ class TaskOverlay(QWidget):
             job(), lambda r, e, g=gen: self._run_done(r, e, g))
 
     def _request_stop(self):
+        self._cooldown_close()
         if self.busy and self.mode == "run" and not self._stop.is_set():
             self._stop.set()
             self.b_stop.setEnabled(False)
@@ -456,6 +481,12 @@ class TaskOverlay(QWidget):
             self.status_lb.setText(ev.get("msg", ""))
             if ev.get("msg"):
                 self._log(ev["msg"], "#8FA0B8")
+        elif tp == "cooldown":
+            self._cooldown_show(ev.get("left", 0), ev.get("limited", False))
+            return
+        elif tp == "cooldown_end":
+            self._cooldown_close()
+            return
         elif tp == "countdown":
             self.status_lb.setText(ev.get("msg", ""))
         elif tp == "phase":
@@ -497,9 +528,12 @@ class TaskOverlay(QWidget):
                 self._log("● " + name + " — " + t("done"), GREEN)
             elif r == "skipped":
                 self.skipped += 1
+                if ev.get("reason"):
+                    self.problems.append(f"{name}: {explain(ev['reason'])}")
                 self._log("● " + name + " — " + t("skipped"), YELLOW)
             elif r == "failed":
                 self.failed += 1
+                self.problems.append(f"{name}: {explain(ev.get('reason'))}")
                 self._log("● " + name + " — " + t("failed"), RED)
             self.results.append({"name": name, "result": r, "secs": int(secs)})
             self.proc += 1
@@ -515,6 +549,7 @@ class TaskOverlay(QWidget):
         elif tp == "log_error":
             key = ev.get("key") or "err_unknown"
             self.errors[key] = self.errors.get(key, 0) + 1
+            self.problems.append(t(key))
             self._log(f"{t('error_prefix')}: {t(key)}", RED)
         elif tp == "log_info":
             self._log(t(ev.get("key") or "info_no_quests"), YELLOW)
@@ -530,6 +565,7 @@ class TaskOverlay(QWidget):
             key = exc_key(exc)
             self.errors[key] = self.errors.get(key, 0) + 1
             self._log(f"{t('running_failed')}: {t(key)}", RED)
+            self.problems.append(t(key))
         self._ok_finish = not exc and not stopped
         self.b_stop.hide()
         self.loader.set_caption("")
@@ -580,6 +616,10 @@ class TaskOverlay(QWidget):
         QTimer.singleShot(150, apply)
 
     def _finish(self, exc, stopped, res):
+        self._cooldown_close()
+        if self.problems and not stopped:
+            lines, self.problems = self.problems, []
+            QTimer.singleShot(400, lambda: show_problems(self.win, lines))
         pct_after = None
         if res and res.get("ok"):
             pct_after = self._pcts(res["quests"])

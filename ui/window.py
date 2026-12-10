@@ -2,6 +2,7 @@ from PySide6.QtCore import (QEasingCurve, QPropertyAnimation, QTimer, Qt)
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QHBoxLayout, QSizeGrip, QVBoxLayout, QWidget)
 from ui.dialogs import TaskOverlay
+from ui.problem_dialog import install_crash_popup
 from ui.effects import ButtonFX, FadeStack, StrayWindowGuard
 from ui.fx import ConfettiBurst
 from core.version import APP_NAME
@@ -104,6 +105,7 @@ class MainWindow(QWidget):
         self.busy = BusyBar(self)
         self.confetti = ConfettiBurst(self)
         self.overlay = TaskOverlay(self)
+        install_crash_popup(self)
         self.toast = Toast(self)
         self.grip = QSizeGrip(self)
         self.updates = UpdateManager(self)

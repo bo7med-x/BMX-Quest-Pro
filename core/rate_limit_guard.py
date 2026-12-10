@@ -42,6 +42,12 @@ class GlobalRateLimitGuard:
                 return False
             time.sleep(min(delta, max_wait, 0.2))
 
+    def longest_wait(self, token: str) -> float:
+        prefix = hashlib.sha256(token.encode()).hexdigest()[:16] + ":"
+        with self._lock:
+            return max([u - time.time() for k, u in self._until.items()
+                        if k.startswith(prefix)], default=0.0)
+
     def trip(self, key: str, retry_after: float):
         with self._lock:
             new_until = time.time() + retry_after

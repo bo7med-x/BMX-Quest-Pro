@@ -5,6 +5,8 @@ import aiohttp
 from PySide6.QtCore import (QObject, Signal)
 from core.config import ALL_QUESTS_DELAY, BASE_DIR, DB_PATH, DISCORD_RPC, USER_AGENT
 from core.database import Database
+from core import diag
+from core.rate_limit_guard import guard
 from core.proxy_manager import proxy_manager
 from core.friendly import classify_result, code_key, exc_key
 from core.proxy_parse import parse_many
@@ -609,6 +611,28 @@ async def run_job(token, uid, job, use_proxy, lang, cb, should_stop,
     else:
         seq = [p for p in _PHASES if p[0] == job]
     multi = len(seq) > 1
+    diag.pop(token)
+    raw_cb = cb
+
+    def cb(ev):
+        if ev.get("type") == "quest_end" and ev.get("result") != "done":
+            ev = dict(ev, reason=diag.pop(token))
+        raw_cb(ev)
+
+    async def watch_rate_limit():
+        # Discord "slow down" waits happen inside the request layer: surface them.
+        shown = False
+        while True:
+            left = guard.longest_wait(token)
+            if left > 5:
+                shown = True
+                raw_cb({"type": "cooldown", "left": left, "limited": True})
+            elif shown:
+                shown = False
+                raw_cb({"type": "cooldown_end"})
+            await asyncio.sleep(1)
+
+    watcher = asyncio.create_task(watch_rate_limit())
 
     for n, (jt, label_key) in enumerate(seq):
         if should_stop():
@@ -634,6 +658,7 @@ async def run_job(token, uid, job, use_proxy, lang, cb, should_stop,
             cb({"type": "log_error", "key": exc_key(e)})
         if multi:
             cb({"type": "phase_done", "msg": t("phase_done")})
+    watcher.cancel()
 
 
 # ---- HypeSquad badge (house) ----

@@ -18,6 +18,7 @@ from core.http_session import request_with_connection_retry
 from core.proxy_manager import proxy_manager
 from core.locales import t, DEFAULT_LANG
 from core.rate_limit_guard import guard
+from core import diag
 from core.safety import safety, fmt_wait
 
 
@@ -64,14 +65,18 @@ def _gate_sync(token: str, emit, abort_cb, lang: str) -> bool:
     while True:
         need = safety.wait_needed(token)
         if need <= 0:
+            if announced:
+                emit({"type": "cooldown_end"})
             return False
         if not announced:
             announced = True
             emit({"type": "status",
                   "msg": t("status_cooldown", lang, time=fmt_wait(need))})
+        emit({"type": "cooldown", "left": need})
         emit({"type": "countdown",
               "msg": t("status_cooldown", lang, time=fmt_wait(need))})
         if _isleep(min(1.0, need), abort_cb):
+            emit({"type": "cooldown_end"})
             return True
 
 
@@ -80,14 +85,18 @@ async def _gate_async(token: str, emit, abort_cb, lang: str) -> bool:
     while True:
         need = safety.wait_needed(token)
         if need <= 0:
+            if announced:
+                emit({"type": "cooldown_end"})
             return False
         if not announced:
             announced = True
             emit({"type": "status",
                   "msg": t("status_cooldown", lang, time=fmt_wait(need))})
+        emit({"type": "cooldown", "left": need})
         emit({"type": "countdown",
               "msg": t("status_cooldown", lang, time=fmt_wait(need))})
         if await _aisleep(min(1.0, need), abort_cb):
+            emit({"type": "cooldown_end"})
             return True
 
 
@@ -280,7 +289,11 @@ def _api(method: str, url: str, token: str, is_android: bool = False,
                 if _isleep(wait, abort_cb):
                     return _FailedResponse(Exception("aborted"))
                 continue
+            diag.note(token, 599)
             return _FailedResponse(last_err)
+
+        if resp.status_code >= 400:
+            diag.note(token, resp.status_code, getattr(resp, 'text', ''))
 
         if proxy and resp.status_code < 500:
             proxy_manager.mark_success(proxy)
@@ -1002,6 +1015,8 @@ async def run_achievement_quests(token: str, progress_cb=None, abort_cb=None,
                             timeout=aiohttp.ClientTimeout(total=15),
                         ) as r:
                             ok_enroll = r.status in (200, 201, 204)
+                            if not ok_enroll:
+                                diag.note(token, r.status, await r.text())
                     except Exception as e:
                         print(f"[achievement] enroll error: {e}")
 
@@ -1043,6 +1058,8 @@ async def run_achievement_quests(token: str, progress_cb=None, abort_cb=None,
                         proxy=proxy,
                         timeout=aiohttp.ClientTimeout(total=15),
                     ) as r:
+                        if r.status >= 400:
+                            diag.note(token, r.status, await r.text())
                         if r.status in (200, 201):
                             data = await r.json()
                             loc = data.get("location", "")
@@ -1084,6 +1101,8 @@ async def run_achievement_quests(token: str, progress_cb=None, abort_cb=None,
                         proxy=proxy,
                         timeout=aiohttp.ClientTimeout(total=15),
                     ) as r:
+                        if r.status >= 400:
+                            diag.note(token, r.status, await r.text())
                         if r.status == 200:
                             data = await r.json()
                             ticket = data.get("ticket")
@@ -1118,6 +1137,8 @@ async def run_achievement_quests(token: str, progress_cb=None, abort_cb=None,
                         proxy=proxy,
                         timeout=aiohttp.ClientTimeout(total=15),
                     ) as r:
+                        if r.status >= 400:
+                            diag.note(token, r.status, await r.text())
                         if r.status == 200:
                             data = await r.json()
                             x_auth = data.get("token")
@@ -1154,6 +1175,7 @@ async def run_achievement_quests(token: str, progress_cb=None, abort_cb=None,
                     ) as r:
                         progress_ok = (r.status == 200)
                         if not progress_ok:
+                            diag.note(token, r.status, await r.text())
                             try:
                                 err_body = await r.text()
                                 print(

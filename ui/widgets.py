@@ -964,6 +964,8 @@ class Toast(QFrame):
     _SND = {"success": "success", "error": "error", "warn": "warn"}
 
     def show_msg(self, text, kind="info", ms=2800):
+        if kind in ("error", "err"):
+            ms = max(ms, 8000)          # long enough to actually read
         self._stop()
         snd = self._SND.get(kind)
         if snd:

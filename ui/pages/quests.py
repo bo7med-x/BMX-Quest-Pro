@@ -11,6 +11,7 @@ from ui.i18n import t
 from ui.loader import Loader
 from ui import icons
 from ui.quest_list import (ACCENT, FIN_HOLD, FIN_OUT, QuestDelegate, QuestModel, QuestView)
+from ui.problem_dialog import show_problems
 from ui.safety_dialogs import confirm_orbs_hoarding
 from ui.services import check_orbs_balance, peek_catalog
 from ui.theme import CYAN, GOLD, GREEN, YELLOW, mk_label
@@ -452,6 +453,9 @@ class QuestsPage(QWidget):
 
     def _preflight_done(self, ids, res, exc):
         self._preflight_busy = False
+        if res and res.get("key") == "token_invalid":
+            show_problems(self.win, [t("err_401")])
+            return
         if exc or not res or not res.get("ok"):
             # Can't verify (network/endpoint hiccup): don't block the run, but say so.
             self.win.toast.show_msg(t("ob_check_failed"), "warn", 3200)

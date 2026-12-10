@@ -872,6 +872,14 @@ for _code, _d in EXTRA20.items():
 EXTRA21 = {
     "ar": {
         "sf_title": "الحماية من الحظر",
+        "cd_title": "فترة انتظار — البرنامج شغال ومفيش أي خطأ",
+        "cd_body": "بنستنى عمدًا قبل الكويست الجاي عشان نقلل خطر الحظر. هيكمل لوحده لما العداد يخلص، سيب البرنامج مفتوح.",
+        "cd_ok": "تمام، فهمت", "cd_stop": "إيقاف التشغيل",
+        "rl_title": "ديسكورد طلب إننا نستنى", "rl_body": "طلبات كتير ورا بعض (رمز 429). البرنامج مش مهنج، وهيكمل لوحده لما العداد يخلص.",
+        "pb_title": "فيه حاجة ما تمتش", "pb_ok": "تمام", "err_code": "رمز",
+        "err_captcha": "ديسكورد طالب تحقق (كابتشا) — افتح ديسكورد الرسمي وحل التحقق",
+        "err_verify": "الحساب محتاج توثيق — افتح ديسكورد الرسمي ووثّق الحساب",
+        "err_restricted": "ديسكورد مقيّد الحساب ده عن الكويست — بطّل تشغيل وراجع حالة الحساب",
         "sf_desc": "بيستنى حوالي دقيقة بين كل كويست والتاني، وبيباعد بين إنهاء الكويستات حوالي ٥ دقايق عشان النشاط ما يبانش آلي.",
         "sf_note": "مُوصى بيه جدًا — التشغيل أبطأ بس خطر الحظر أقل بكتير.",
         "sf_on_toast": "تم تفعيل فترات الأمان",
@@ -887,6 +895,14 @@ EXTRA21 = {
     },
     "en": {
         "sf_title": "Anti-ban protection",
+        "cd_title": "Cooldown - the app is working, this is not an error",
+        "cd_body": "Waiting on purpose before the next quest to lower the ban risk. It continues by itself when the timer ends, so keep the app open.",
+        "cd_ok": "OK, got it", "cd_stop": "Stop run",
+        "rl_title": "Discord asked us to wait", "rl_body": "Too many requests (code 429). The app is not frozen and continues when the timer ends.",
+        "pb_title": "Something didn't finish", "pb_ok": "OK", "err_code": "code",
+        "err_captcha": "Discord wants a captcha — open the official Discord app and complete it",
+        "err_verify": "The account needs verification — verify it in the official Discord app",
+        "err_restricted": "Discord restricted this account from the quest — stop running and check account standing",
         "sf_desc": "Waits about 1 minute between quests and spaces quest completions about 5 minutes apart so activity looks less automated.",
         "sf_note": "Strongly recommended — runs are slower, but the ban risk is much lower.",
         "sf_on_toast": "Anti-ban delays enabled",
@@ -902,6 +918,12 @@ EXTRA21 = {
     },
 }
 for _code, _d in EXTRA21.items():
+    STR[_code].update(_d)
+
+
+EXTRA22 = {"ar": {'err_401': 'التوكن مش صالح أو انتهت صلاحيته (رمز 401). ده بيحصل لو غيرت الباسورد أو عملت تسجيل خروج. هات توكن جديد وضيف الحساب تاني.', 'token_invalid': 'التوكن غير صالح (رمز 401). اتأكد إنك نسخته كامل، أو هات توكن جديد.', 'stats_token_invalid': 'التوكن غير صالح (رمز 401). ضيف الحساب بتوكن جديد.', 'token_wrong_format': 'ده مش شكل توكن ديسكورد. انسخه كامل من غير مسافات أو علامات تنصيص.', 'token_forbidden': 'ديسكورد رفض التوكن ده (رمز 403). افتح ديسكورد الرسمي واتأكد إن الحساب مش مقفول أو محتاج توثيق.', 'token_rate_limited': 'محاولات كتير ورا بعض (رمز 429). استنى دقيقتين وجرّب تاني.', 'err_403': 'ديسكورد منع الطلب (رمز 403). ممكن الحساب مقيّد أو الـ IP محظور. راجع الحساب في ديسكورد أو غيّر البروكسي.', 'err_404': 'المطلوب مش موجود (رمز 404)، غالبًا الكويست انتهى. دوس تحديث القائمة.', 'err_429': 'طلبات كتير (رمز 429). استنى شوية وجرّب تاني، وما تكررش الضغط.', 'err_5xx': 'العطل من سيرفرات ديسكورد نفسها (رمز 5xx)، مش من عندك. جرّب بعد كام دقيقة.', 'err_network': 'مفيش اتصال بديسكورد. اتأكد من النت، ولو البروكسي شغال اقفله أو غيّره.', 'err_timeout': 'ديسكورد ما ردش في الوقت المحدد. النت أو البروكسي بطيء، جرّب تاني.', 'err_gateway': 'فشل الاتصال بخدمة الألعاب (Gateway). اتأكد من النت أو البروكسي، ولو التوكن قديم ضيفه من جديد.', 'err_unknown': 'حصلت مشكلة غير متوقعة. اقفل البرنامج وافتحه، ولو اتكررت ابعت ملف crash.log للمطوّر.', 'stats_fail': 'فشل تحميل الإحصائيات. اتأكد من النت ودوس تحديث.', 'hs_unavailable': 'تعذر الفحص — اتأكد من النت والتوكن', 'fg_sync_fail': 'فشل تحديث قائمة الألعاب. اتأكد من النت وجرّب تاني.', 'ob_check_failed': 'ماقدرناش نفحص رصيد الأوربس (مشكلة اتصال)، هنكمل. راجع رصيدك بنفسك.', 'crash_msg': 'حصل خطأ داخلي في البرنامج ({err}). اتسجل في crash.log، ابعته للمطوّر.'},
+           "en": {'err_401': 'Your token is invalid or expired (code 401). This happens after a password change or logout. Get a new token and add the account again.', 'token_invalid': 'Invalid token (code 401). Make sure you copied all of it, or get a new one.', 'stats_token_invalid': 'Invalid token (code 401). Add the account with a new token.', 'token_wrong_format': "That doesn't look like a Discord token. Copy all of it, without spaces or quotes.", 'token_forbidden': "Discord refused this token (code 403). Open official Discord and check the account isn't locked or awaiting verification.", 'token_rate_limited': 'Too many attempts (code 429). Wait two minutes and try again.', 'err_403': 'Discord blocked the request (code 403). The account may be restricted or the IP blocked. Check the account or switch proxy.', 'err_404': 'Not found (code 404), the quest has probably ended. Refresh the list.', 'err_429': 'Too many requests (code 429). Wait a bit and try again without repeated clicks.', 'err_5xx': "Discord's own servers failed (code 5xx), not your side. Try again in a few minutes.", 'err_network': "Can't reach Discord. Check your internet, and turn off or change the proxy.", 'err_timeout': "Discord didn't answer in time. Slow connection or proxy, try again.", 'err_gateway': "Couldn't connect to the games service (Gateway). Check internet/proxy; if the token is old, add it again.", 'err_unknown': 'Something unexpected happened. Restart the app; if it repeats, send crash.log to the developer.', 'stats_fail': "Couldn't load stats. Check your connection and refresh.", 'hs_unavailable': "Couldn't check — verify connection and token", 'fg_sync_fail': "Couldn't update the games list. Check your connection and retry.", 'ob_check_failed': "Couldn't check your Orbs balance (connection issue); continuing. Check it yourself.", 'crash_msg': 'An internal error occurred ({err}). It was saved to crash.log, send it to the developer.'}}
+for _code, _d in EXTRA22.items():
     STR[_code].update(_d)
 
 
