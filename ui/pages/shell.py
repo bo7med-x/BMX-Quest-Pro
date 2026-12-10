@@ -238,6 +238,11 @@ class AccountShell(QWidget):
         if hasattr(cur, "play_in"):
             cur.play_in()
 
+    def open_settings(self):
+        self.nav.set_current(6)
+        self._go(6)
+        QTimer.singleShot(450, lambda: self.settings.scroll.ensureWidgetVisible(self.settings.safe_panel))
+
     def _go(self, i):
         prev = self.pages.currentWidget()
         if self._ready and prev is not None:

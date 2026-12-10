@@ -31,3 +31,10 @@ def confirm_orbs_hoarding(win, balance: int) -> bool:
         t("ob_warn_confirm"), icon="alert", color=YELLOW, width=560, fit=True)
     _center(win, dlg)
     return bool(dlg.exec())
+
+
+def confirm_shorter_delay(win, minutes: int) -> bool:
+    dlg = ConfirmDialog(win, t("sp_warn_title"), t("sp_warn_body", n=minutes),
+                        t("sp_warn_ok"), icon="alert", color=YELLOW, width=520, fit=True)
+    _center(win, dlg)
+    return bool(dlg.exec())

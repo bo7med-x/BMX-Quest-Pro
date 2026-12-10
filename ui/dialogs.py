@@ -212,12 +212,17 @@ class TaskOverlay(QWidget):
         if self._stop.is_set():
             return
         if self._cd is None:          # once per wait; stays hidden if the user dismisses it
-            self._cd = CooldownDialog(self.win, self._request_stop, limited)
+            self._cd = CooldownDialog(self.win, self._request_stop, limited, self._open_settings)
             self._cd.set_left(left)
             self.win._center_dialog(self._cd)
             self._cd.show()
         else:
             self._cd.set_left(left)
+
+    def _open_settings(self):
+        shell = self.win.stack.currentWidget()
+        if hasattr(shell, "open_settings"):
+            shell.open_settings()
 
     def _cooldown_close(self):
         if self._cd is not None:

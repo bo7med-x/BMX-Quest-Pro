@@ -9,7 +9,7 @@ from ui.widgets import IconBadge
 
 
 class CooldownDialog(AnimatedDialog):
-    def __init__(self, parent, on_stop, limited=False):
+    def __init__(self, parent, on_stop, limited=False, on_settings=None):
         super().__init__(parent)
         self.setModal(False)          # the run and the app keep working behind it
         lay = self.card_layout(YELLOW)
@@ -25,12 +25,19 @@ class CooldownDialog(AnimatedDialog):
         body = mk_label(t("rl_body" if limited else "cd_body"), "muted", wrap=True)
         body.setAlignment(Qt.AlignCenter)
         lay.addWidget(body)
+        extra = []
+        if on_settings and not limited:        # Discord's own 429 wait can't be changed
+            hint = mk_label(t("cd_hint"), "h3", wrap=True)
+            hint.setAlignment(Qt.AlignCenter)
+            lay.addWidget(hint)
+            extra = [mk_btn(t("cd_settings"), "ghost", lambda: (self.accept(), on_settings()),
+                            icon="sliders", size=15)]
         ok = mk_btn(t("cd_ok"), "primary", self.accept, icon="check", size=15)
         stop = mk_btn(t("cd_stop"), "stop", lambda: (on_stop(), self.reject()), icon="stop", size=15)
-        row = self._row(stop, ok)
+        row = self._row(stop, *extra, ok)
         lay.addLayout(row)
         ok.setDefault(True)
-        self.fit_height(480)
+        self.fit_height(620)
 
     @staticmethod
     def _row(*buttons):

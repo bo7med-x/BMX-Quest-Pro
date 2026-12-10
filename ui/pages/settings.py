@@ -7,8 +7,9 @@ from core.safety import safety
 from core.version import APP_NAME, APP_VERSION
 from ui.effects import cascade
 from ui.i18n import L, _lang, apply_direction, t
-from ui.safety_dialogs import confirm_disable_delays
+from ui.safety_dialogs import confirm_disable_delays, confirm_shorter_delay
 from ui.services import (prefs, save_bg_pref, save_lang, save_rpc_pref, save_safe_delays_pref,
+                         save_spacing_pref,
                          save_sfx_pref, save_sfx_volume)
 from ui.sfx import sfx
 from ui.theme import GOLD, mk_btn, mk_label
@@ -38,6 +39,7 @@ class SettingsPage(QWidget):
         lay.setContentsMargins(0, 0, 6, 0)
         lay.setSpacing(14)
         sc.setWidget(host)
+        self.scroll = sc
         outer.addWidget(sc, 1)
 
         self.lang_panel = panel = mk_panel()
@@ -210,7 +212,41 @@ class SettingsPage(QWidget):
             pl, t("sf_title"), t("sf_desc"), t("sf_note"), on)
         self._safe_label(on)
         self.safe_toggle.toggled.connect(self._safe_toggled)
+
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        row.addWidget(mk_label(t("sp_label"), "muted"))
+        self.sp_slider = QSlider(Qt.Horizontal)
+        self.sp_slider.setRange(1, 5)
+        self.sp_slider.setPageStep(1)
+        self.sp_slider.setValue(int(prefs.get("spacing_min", 5)))
+        self.sp_slider.setEnabled(on)
+        self.sp_lbl = mk_label(t("sp_value", n=self.sp_slider.value()))
+        row.addWidget(self.sp_slider, 1)
+        row.addWidget(self.sp_lbl)
+        pl.addLayout(row)
+        self.sp_slider.valueChanged.connect(lambda v: self.sp_lbl.setText(t("sp_value", n=v)))
+        # confirm once the handle is let go, not on every step of a drag
+        self._sp_timer = QTimer(self)
+        self._sp_timer.setSingleShot(True)
+        self._sp_timer.setInterval(600)
+        self._sp_timer.timeout.connect(self._spacing_commit)
+        self.sp_slider.valueChanged.connect(lambda _v: self._sp_timer.start())
         lay.addWidget(panel)
+
+    def _spacing_commit(self):
+        if self.sp_slider.isSliderDown():
+            self._sp_timer.start()
+            return
+        new, old = self.sp_slider.value(), int(prefs.get("spacing_min", 5))
+        if new == old:
+            return
+        if new < old and not confirm_shorter_delay(self.win, new):
+            self.sp_slider.setValue(old)
+            return
+        prefs["spacing_min"] = new
+        safety.set_spacing_minutes(new)
+        self.win.bridge.submit(save_spacing_pref(new))
 
     def _safe_label(self, on):
         self.safe_chip.set(t("rpc_on" if on else "rpc_off"), "ok" if on else "warn")
@@ -220,6 +256,7 @@ class SettingsPage(QWidget):
         safety.set_enforced(bool(on))
         self.win.bridge.submit(save_safe_delays_pref(bool(on)))
         self._safe_label(bool(on))
+        self.sp_slider.setEnabled(bool(on))
 
     def _safe_toggled(self, on):
         if on:
@@ -330,7 +367,6 @@ class SettingsPage(QWidget):
             self._show_found(info)
 
     def play_in(self):
-        self._refresh_sub()
         cascade([self.header, self.lang_panel, self.bg_panel, self.gen_panel, self.safe_panel,
                  self.rpc_panel, self.upd_panel], 0, 90)
 

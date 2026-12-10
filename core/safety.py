@@ -27,6 +27,7 @@ class _SafetyState:
     def __init__(self):
         self._lock = threading.Lock()
         self._enforced = True
+        self._spacing = COMPLETION_SPACING
         self._last_start: dict[str, float] = {}
         self._last_done: dict[str, float] = {}
 
@@ -39,6 +40,10 @@ class _SafetyState:
     def set_enforced(self, on: bool) -> None:
         with self._lock:
             self._enforced = bool(on)
+
+    def set_spacing_minutes(self, minutes: int) -> None:
+        with self._lock:
+            self._spacing = max(1, min(5, int(minutes))) * 60
 
     # ---- pacing bookkeeping (per account token) ----
     @staticmethod
@@ -66,7 +71,7 @@ class _SafetyState:
                 need = max(need, ls + QUEST_START_DELAY - now)
             ld = self._last_done.get(k)
             if ld is not None:
-                need = max(need, ld + COMPLETION_SPACING - now)
+                need = max(need, ld + self._spacing - now)
             return max(0.0, need)
 
 

@@ -92,7 +92,7 @@ async def save_lang(code: str):
         pass
 
 
-prefs = {"rpc": DISCORD_RPC, "sfx": True, "sfx_vol": 70, "bg": "twilight", "safe_delays": True}
+prefs = {"rpc": DISCORD_RPC, "sfx": True, "sfx_vol": 70, "bg": "twilight", "safe_delays": True, "spacing_min": 5}
 
 
 async def load_prefs():
@@ -110,6 +110,10 @@ async def load_prefs():
         if v in ("0", "1"):
             prefs["safe_delays"] = (v == "1")
         safety.set_enforced(prefs["safe_delays"])
+        v = await db.get_meta("safety_spacing_min", "")
+        if v.isdigit():
+            prefs["spacing_min"] = max(1, min(5, int(v)))
+        safety.set_spacing_minutes(prefs["spacing_min"])
         v = await db.get_meta("background", "")
         from ui.widgets import BACKGROUNDS
         if v in BACKGROUNDS:
@@ -137,6 +141,13 @@ async def save_safe_delays_pref(on: bool):
     safety.set_enforced(bool(on))
     try:
         await db.set_meta(SAFETY_META_KEY, "1" if on else "0")
+    except Exception:
+        pass
+
+
+async def save_spacing_pref(minutes: int):
+    try:
+        await db.set_meta("safety_spacing_min", str(int(minutes)))
     except Exception:
         pass
 
