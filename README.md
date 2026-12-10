@@ -15,6 +15,13 @@
 >
 > **Account Risk Notice:** Automating actions on Discord or using third-party tools outside the official client is against Discord's Terms of Service. While account restrictions or flags are **rare**, they are **possible** depending on usage patterns, rate limits, or account standing. Use this project responsibly and at your own risk.
 
+> [!CAUTION]
+> **Orbs Accumulation & Quest Ban Advisory**
+>
+> There has been **one isolated report** of a user receiving a warning for a potential **1-year Discord Quests ban** after their account exceeded **60,000 Orbs**, which triggered automated suspicion.
+>
+> **Recommendation:** Avoid hoarding large amounts of Orbs. If you choose to use this tool, spend your Orbs regularly before reaching high numbers—ideally keeping your balance **under 20,000 Orbs**—to reduce the risk of flagging your account.
+
 ---
 
 ## Application Sections
